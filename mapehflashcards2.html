@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Romantic Composers — Flashcards (Pastel Blue)</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#eaf6ff;
+      --card:#d8eeff;
+      --accent:#9fd3ff;
+      --muted:#7b9fb6;
+      --glass: rgba(255,255,255,0.6);
+      --shadow: 0 8px 20px rgba(18,52,76,0.08);
+      font-family: 'Genty Sans', 'Poppins', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+      color:#0b2a3a;
+    }
+    html,body{height:100%;margin:0;background:linear-gradient(180deg,var(--bg),#f6fbff);}    
+    .app{max-width:1200px;margin:28px auto;padding:24px}
+    header{display:flex;align-items:center;gap:18px;margin-bottom:18px}
+    .logo{width:72px;height:72px;border-radius:14px;background:linear-gradient(135deg,var(--card),var(--glass));box-shadow:var(--shadow);display:flex;align-items:center;justify-content:center;font-weight:600}
+    h1{margin:0;font-size:1.6rem}
+    p.lead{margin:0;color:var(--muted)}
+    .controls{display:flex;gap:12px;flex-wrap:wrap;margin:16px 0}
+    .controls input[type=search]{padding:10px 12px;border-radius:10px;border:1px solid rgba(11,42,58,0.08);min-width:240px}
+    .btn{background:var(--accent);border:none;padding:10px 14px;border-radius:10px;cursor:pointer;box-shadow:var(--shadow);font-weight:600}
+    .btn.ghost{background:transparent;border:1px solid rgba(11,42,58,0.06)}
+    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+    .card{perspective:1200px}
+    .inner{position:relative;height:220px;transform-style:preserve-3d;transition:transform .6s cubic-bezier(.2,.9,.3,1)}
+    .card.flipped .inner{transform:rotateY(180deg)}
+    .face{position:absolute;inset:0;border-radius:12px;padding:16px;backface-visibility:hidden;box-shadow:var(--shadow);display:flex;flex-direction:column;justify-content:space-between}
+    .front{background:linear-gradient(180deg,var(--card),#ffffff)}
+    .back{background:linear-gradient(180deg,#ffffff,var(--glass));transform:rotateY(180deg)}
+    .title{font-weight:700;margin-bottom:6px}
+    .subtitle{font-weight:600;color:var(--muted);font-size:0.95rem}
+    .content{font-size:0.95rem;color:#022733}
+    .meta{font-size:0.85rem;color:var(--muted)}
+    footer{margin-top:18px;text-align:center;color:var(--muted);font-size:0.9rem}
+    @media (max-width:880px){.app{padding:14px}.grid{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}}
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="logo">RC</div>
+      <div>
+        <h1>Romantic Composers — Flashcards</h1>
+        <p class="lead">Each composer is a heading; every subheading (Nickname, Reason, Instrument focus, etc.) is its own flashcard. Click to flip.</p>
+      </div>
+    </header>
+
+    <div class="controls">
+      <input id="search" type="search" placeholder="Search (composer, term, work)..." />
+      <button id="shuffle" class="btn">Shuffle</button>
+      <button id="revealAll" class="btn">Reveal All</button>
+      <button id="hideAll" class="btn ghost">Hide All</button>
+      <button id="reset" class="btn ghost">Reset Order</button>
+    </div>
+
+    <main>
+      <section id="deck" class="grid" aria-live="polite"></section>
+      <footer>Names are placed before the colon on card titles. Add more composers anytime.</footer>
+    </main>
+  </div>
+
+  <script>
+    const cardsData = [
+      // 1 Frédéric Chopin
+      {id:'chopin-1', title:"Frédéric Chopin (1810–1849) — Poland:", subtitle:'Nickname', content:'Sometimes called the “Poet of the Piano” because of his lyrical, expressive piano compositions.'},
+      {id:'chopin-2', title:"Frédéric Chopin (1810–1849) — Poland:", subtitle:'Reason', content:'His music conveys deep emotion, intimacy, and poetic expression, which earned him this epithet.'},
+      {id:'chopin-3', title:"Frédéric Chopin (1810–1849) — Poland:", subtitle:'Instrument focus', content:'Piano.'},
+      {id:'chopin-4', title:"Frédéric Chopin (1810–1849) — Poland:", subtitle:'Style', content:'Lyric, expressive, intimate.'},
+      {id:'chopin-5', title:"Frédéric Chopin (1810–1849) — Poland:", subtitle:'Famous works', content:'Nocturnes (Op. 9), Études (Op. 10 & 25), Waltzes, Ballades, Polonaises.'},
+      {id:'chopin-6', title:"Frédéric Chopin (1810–1849) — Poland:", subtitle:'Contributions', content:'Revolutionized piano music as an expressive, lyrical instrument; developed miniatures like nocturnes and mazurkas; introduced rubato.'},
+      {id:'chopin-7', title:"Frédéric Chopin (1810–1849) — Poland:", subtitle:'Impact', content:'Influenced Liszt, Debussy, Rachmaninoff, and modern piano repertoire.'},
+
+      // 2 Hector Berlioz
+      {id:'berlioz-1', title:'Hector Berlioz (1803–1869) — France:', subtitle:'Nickname', content:'Often referred to as the “Master of Orchestration”.'},
+      {id:'berlioz-2', title:'Hector Berlioz (1803–1869) — France:', subtitle:'Reason', content:'Berlioz’s innovative orchestration in works like Symphonie fantastique revolutionized how composers could use the orchestra.'},
+      {id:'berlioz-3', title:'Hector Berlioz (1803–1869) — France:', subtitle:'Instrument focus', content:'Orchestra.'},
+      {id:'berlioz-4', title:'Hector Berlioz (1803–1869) — France:', subtitle:'Style', content:'Dramatic, imaginative, programmatic.'},
+      {id:'berlioz-5', title:'Hector Berlioz (1803–1869) — France:', subtitle:'Famous works', content:'Symphonie fantastique, Harold in Italy, Romeo and Juliet (overture-fantasy).'},
+      {id:'berlioz-6', title:'Hector Berlioz (1803–1869) — France:', subtitle:'Contributions', content:'Pioneer of program music; advanced orchestration techniques and expanded orchestral possibilities.'},
+      {id:'berlioz-7', title:'Hector Berlioz (1803–1869) — France:', subtitle:'Impact', content:'Influenced Wagner, Mahler, and later film composers.'},
+
+      // 3 Robert Schumann
+      {id:'schumann-1', title:'Robert Schumann (1810–1856) — Germany:', subtitle:'Nickname', content:'Sometimes called "The Romantic Poet of Music".'},
+      {id:'schumann-2', title:'Robert Schumann (1810–1856) — Germany:', subtitle:'Reason', content:'His piano character pieces and literary inspiration reflected poetic and introspective qualities.'},
+      {id:'schumann-3', title:'Robert Schumann (1810–1856) — Germany:', subtitle:'Instrument focus', content:'Piano, chamber ensembles.'},
+      {id:'schumann-4', title:'Robert Schumann (1810–1856) — Germany:', subtitle:'Style', content:'Romantic, lyrical, introspective.'},
+      {id:'schumann-5', title:'Robert Schumann (1810–1856) — Germany:', subtitle:'Famous works', content:'Carnaval, Kinderszenen, Piano Concerto in A minor, Fantasiestücke.'},
+      {id:'schumann-6', title:'Robert Schumann (1810–1856) — Germany:', subtitle:'Contributions', content:'Developed character pieces; merged literature and music; advanced expressive piano composition.'},
+      {id:'schumann-7', title:'Robert Schumann (1810–1856) — Germany:', subtitle:'Impact', content:'Inspired Brahms and the Romantic piano tradition.'},
+
+      // 4 Franz Liszt
+      {id:'liszt-1', title:'Franz Liszt (1811–1886) — Hungary:', subtitle:'Nickname', content:'Known as the “Piano Virtuoso” or “Hungarian Paganini”.'},
+      {id:'liszt-2', title:'Franz Liszt (1811–1886) — Hungary:', subtitle:'Reason', content:'Liszt’s dazzling piano technique and charismatic performances were similar to Paganini’s effect on violinists.'},
+      {id:'liszt-3', title:'Franz Liszt (1811–1886) — Hungary:', subtitle:'Instrument focus', content:'Piano, orchestra.'},
+      {id:'liszt-4', title:'Franz Liszt (1811–1886) — Hungary:', subtitle:'Style', content:'Virtuosic, expressive, flamboyant.'},
+      {id:'liszt-5', title:'Franz Liszt (1811–1886) — Hungary:', subtitle:'Famous works', content:'Hungarian Rhapsodies, Transcendental Études, Liebesträume, Piano Concertos No. 1 & 2, Symphonic Poems.'},
+      {id:'liszt-6', title:'Franz Liszt (1811–1886) — Hungary:', subtitle:'Contributions', content:'Elevated piano virtuosity; invented the symphonic poem; expanded piano technique.'},
+      {id:'liszt-7', title:'Franz Liszt (1811–1886) — Hungary:', subtitle:'Impact', content:'Inspired Chopin, Wagner, and generations of pianists.'},
+
+      // 5 Niccolò Paganini
+      {id:'paganini-1', title:'Niccolò Paganini (1782–1840) — Italy:', subtitle:'Nickname', content:'“The Devil’s Violinist”.'},
+      {id:'paganini-2', title:'Niccolò Paganini (1782–1840) — Italy:', subtitle:'Reason', content:'His extraordinary violin virtuosity led to rumors he had made a pact with the devil.'},
+      {id:'paganini-3', title:'Niccolò Paganini (1782–1840) — Italy:', subtitle:'Instrument focus', content:'Violin.'},
+      {id:'paganini-4', title:'Niccolò Paganini (1782–1840) — Italy:', subtitle:'Style', content:'Virtuosic, theatrical, technically demanding.'},
+      {id:'paganini-5', title:'Niccolò Paganini (1782–1840) — Italy:', subtitle:'Famous works', content:'24 Caprices for Solo Violin, Violin Concertos No. 1 & 2.'},
+      {id:'paganini-6', title:'Niccolò Paganini (1782–1840) — Italy:', subtitle:'Contributions', content:'Revolutionized violin technique with double stops, harmonics, left-hand pizzicato.'},
+      {id:'paganini-7', title:'Niccolò Paganini (1782–1840) — Italy:', subtitle:'Impact', content:'Directly influenced Liszt and Romantic performance practice.'},
+
+      // 6 Camille Saint-Saëns
+      {id:'saintsaens-1', title:'Camille Saint-Saëns (1835–1921) — France:', subtitle:'Nickname', content:'Sometimes referred to as “The French Mozart”.'},
+      {id:'saintsaens-2', title:'Camille Saint-Saëns (1835–1921) — France:', subtitle:'Reason', content:'Saint-Saëns combined classical elegance with Romantic expressiveness, reminiscent of Mozart’s clarity and precision.'},
+      {id:'saintsaens-3', title:'Camille Saint-Saëns (1835–1921) — France:', subtitle:'Instrument focus', content:'Piano, organ, orchestra.'},
+      {id:'saintsaens-4', title:'Camille Saint-Saëns (1835–1921) — France:', subtitle:'Style', content:'Elegant, melodic, versatile.'},
+      {id:'saintsaens-5', title:'Camille Saint-Saëns (1835–1921) — France:', subtitle:'Famous works', content:'Carnival of the Animals, Danse Macabre, Symphony No. 3 (Organ), Piano Concerto No. 2.'},
+      {id:'saintsaens-6', title:'Camille Saint-Saëns (1835–1921) — France:', subtitle:'Contributions', content:'Combined classical form with Romantic expression; advanced orchestration; used instruments creatively for tone color.'},
+      {id:'saintsaens-7', title:'Camille Saint-Saëns (1835–1921) — France:', subtitle:'Impact', content:'Influenced Debussy, Ravel, and 20th-century orchestration techniques.'},
+
+      // 7 Pyotr Ilyich Tchaikovsky
+      {id:'tchaikovsky-1', title:'Pyotr Ilyich Tchaikovsky (1840–1893) — Russia:', subtitle:'Nickname', content:'Often called the “Master of Ballet Music”.'},
+      {id:'tchaikovsky-2', title:'Pyotr Ilyich Tchaikovsky (1840–1893) — Russia:', subtitle:'Reason', content:'His ballets (Swan Lake, Nutcracker) set the global standard for ballet repertoire and orchestral expression.'},
+      {id:'tchaikovsky-3', title:'Pyotr Ilyich Tchaikovsky (1840–1893) — Russia:', subtitle:'Instrument focus', content:'Orchestra, piano.'},
+      {id:'tchaikovsky-4', title:'Pyotr Ilyich Tchaikovsky (1840–1893) — Russia:', subtitle:'Style', content:'Emotional, dramatic, melodic.'},
+      {id:'tchaikovsky-5', title:'Pyotr Ilyich Tchaikovsky (1840–1893) — Russia:', subtitle:'Famous works', content:'Swan Lake, The Nutcracker, 1812 Overture, Piano Concerto No. 1, Violin Concerto in D.'},
+      {id:'tchaikovsky-6', title:'Pyotr Ilyich Tchaikovsky (1840–1893) — Russia:', subtitle:'Contributions', content:'Developed Russian Romantic music, blending folk themes with Western techniques; expanded orchestral color and emotional expression.'},
+      {id:'tchaikovsky-7', title:'tchaikovsky-7', title:'Pyotr Ilyich Tchaikovsky (1840–1893) — Russia:', subtitle:'Impact', content:'Popularized Russian music worldwide; his melodies remain widely recognized.'}
+
+    ];
+
+    const deck = document.getElementById('deck');
+
+    function createCard(card){
+      const el = document.createElement('article');
+      el.className = 'card';
+      el.dataset.id = card.id;
+      el.innerHTML = `
+        <div class="inner">
+          <div class="face front">
+            <div>
+              <div class="title">${card.title}</div>
+              <div class="subtitle">${card.subtitle}</div>
+            </div>
+            <div class="meta">Click to reveal</div>
+          </div>
+          <div class="face back">
+            <div class="content">${card.content}</div>
+            <div class="meta">Click to hide</div>
+          </div>
+        </div>
+      `;
+      el.addEventListener('click', ()=>el.classList.toggle('flipped'));
+      return el;
+    }
+
+    function render(list){
+      deck.innerHTML = '';
+      list.forEach(c=>deck.appendChild(createCard(c)));
+    }
+
+    render(cardsData);
+
+    // controls
+    const search = document.getElementById('search');
+    search.addEventListener('input', ()=>{
+      const q = search.value.trim().toLowerCase();
+      Array.from(deck.children).forEach(card=>{
+        const t = card.querySelector('.title').textContent.toLowerCase();
+        const s = card.querySelector('.subtitle').textContent.toLowerCase();
+        const c = card.querySelector('.content').textContent.toLowerCase();
+        card.style.display = (t.includes(q) || s.includes(q) || c.includes(q)) ? '' : 'none';
+      });
+    });
+
+    const original = cardsData.map(c=>c.id);
+    document.getElementById('shuffle').addEventListener('click', ()=>{
+      const nodes = Array.from(deck.children);
+      for(let i = nodes.length -1; i>0; i--){
+        const j = Math.floor(Math.random()*(i+1));
+        deck.appendChild(nodes[j]); nodes.splice(j,1);
+      }
+    });
+
+    document.getElementById('reset').addEventListener('click', ()=>{
+      const ordered = original.map(id=>cardsData.find(c=>c.id===id));
+      render(ordered);
+    });
+
+    document.getElementById('revealAll').addEventListener('click', ()=>Array.from(deck.children).forEach(c=>c.classList.add('flipped')));
+    document.getElementById('hideAll').addEventListener('click', ()=>Array.from(deck.children).forEach(c=>c.classList.remove('flipped')));
+
+    document.addEventListener('keydown', (e)=>{ if(e.key==='/' && document.activeElement!==search){e.preventDefault(); search.focus();}});
+  </script>
+</body>
+</html>

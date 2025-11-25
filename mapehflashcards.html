@@ -1,0 +1,576 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Music of the Romantic Period — Flashcards (Pastel Blue)</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#eaf6ff; /* very pale pastel blue */
+      --card:#d8eeff; /* pastel card */
+      --accent:#9fd3ff; /* accent */
+      --muted:#7b9fb6;
+      --glass: rgba(255,255,255,0.6);
+      --shadow: 0 8px 20px rgba(18,52,76,0.08);
+      font-family: 'Genty Sans', 'Poppins', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+      color:#0b2a3a;
+    }
+    html,body{height:100%;margin:0;background:linear-gradient(180deg,var(--bg),#f6fbff);}
+    .app{max-width:1200px;margin:28px auto;padding:24px;}
+    header{display:flex;align-items:center;gap:18px;margin-bottom:18px}
+    .logo{width:72px;height:72px;border-radius:14px;background:linear-gradient(135deg,var(--card),var(--glass));box-shadow:var(--shadow);display:flex;align-items:center;justify-content:center;font-weight:600}
+    h1{margin:0;font-size:1.6rem}
+    p.lead{margin:0;color:var(--muted)}
+
+    .controls{display:flex;gap:12px;flex-wrap:wrap;margin:16px 0}
+    .controls input[type=search]{padding:10px 12px;border-radius:10px;border:1px solid rgba(11,42,58,0.08);min-width:240px}
+    .btn{background:var(--accent);border:none;padding:10px 14px;border-radius:10px;cursor:pointer;box-shadow:var(--shadow);font-weight:600}
+    .btn.ghost{background:transparent;border:1px solid rgba(11,42,58,0.06)}
+
+    .layout{display:grid;grid-template-columns:260px 1fr;gap:18px}
+    .sidebar{background:rgba(255,255,255,0.45);border-radius:12px;padding:14px;box-shadow:var(--shadow)}
+    .section-list{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:8px}
+    .section-list button{background:transparent;border:none;text-align:left;padding:8px;border-radius:8px;cursor:pointer}
+    .section-list button.active{background:var(--card)}
+
+    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+
+    /* card */
+    .card{perspective:1200px}
+    .inner{position:relative;height:220px;transform-style:preserve-3d;transition:transform .6s cubic-bezier(.2,.9,.3,1)}
+    .card.flipped .inner{transform:rotateY(180deg)}
+    .face{position:absolute;inset:0;border-radius:12px;padding:16px;backface-visibility:hidden;box-shadow:var(--shadow);display:flex;flex-direction:column;justify-content:space-between}
+    .front{background:linear-gradient(180deg,var(--card),#ffffff)}
+    .back{background:linear-gradient(180deg,#ffffff,var(--glass));transform:rotateY(180deg)}
+    .title{font-weight:700;margin-bottom:6px}
+    .subtitle{font-weight:600;color:var(--muted);font-size:0.95rem}
+    .content{font-size:0.95rem;color:#022733}
+    .meta{font-size:0.85rem;color:var(--muted)}
+
+    footer{margin-top:18px;text-align:center;color:var(--muted);font-size:0.9rem}
+
+    @media (max-width:880px){
+      .layout{grid-template-columns:1fr}
+      .sidebar{order:2}
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="logo">RM</div>
+      <div>
+        <h1>Music of the Romantic Period — Instrumental Flashcards</h1>
+        <p class="lead">Pastel-blue themed interactive flashcards. Click cards to flip, shuffle, search, and reveal.</p>
+      </div>
+    </header>
+
+    <div class="controls">
+      <input id="search" type="search" placeholder="Search cards (title, content, composer)..." />
+      <button id="shuffle" class="btn">Shuffle</button>
+      <button id="revealAll" class="btn">Reveal All</button>
+      <button id="hideAll" class="btn ghost">Hide All</button>
+      <button id="reset" class="btn ghost">Reset Order</button>
+    </div>
+
+    <div class="layout">
+      <aside class="sidebar">
+        <h3>Sections</h3>
+        <ul class="section-list">
+          <li><button data-filter="all" class="active">All</button></li>
+          <li><button data-filter="1">1 — Historical Context</button></li>
+          <li><button data-filter="2">2 — Characteristics</button></li>
+          <li><button data-filter="3">3 — Popular Forms & Genres</button></li>
+          <li><button data-filter="4">4 — Notable Composers</button></li>
+          <li><button data-filter="5">5 — Themes & Inspirations</button></li>
+          <li><button data-filter="6">6 — Performance & Interpretation</button></li>
+          <li><button data-filter="7">7 — Influence & Legacy</button></li>
+        </ul>
+      </aside>
+
+      <main>
+        <section id="deck" class="grid" aria-live="polite">
+          <!-- Cards will be injected here -->
+        </section>
+        <footer>Start from Historical Context (1) and go through to Influence & Legacy (7). Add more later — I'm ready.</footer>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    // Data: each bullet becomes a flashcard. Each card has: id, section, title, subtitle, content
+    const cardsData = [
+      // Section 1: Historical Context
+      {id: '1-1', section:1, title:'Historical Context', subtitle:'Emerged in the Romantic era', content:'Emerged in the Romantic era (roughly 1820–1900).'},
+      {id: '1-2', section:1, title:'Historical Context', subtitle:'Reaction against Classical formalism', content:'Reaction against the formalism of the Classical era (e.g., Mozart, Haydn).'},
+      {id: '1-3', section:1, title:'Historical Context', subtitle:'Emphasis on emotion & imagination', content:'Emphasis on emotion, individual expression, and imagination.'},
+      {id: '1-4', section:1, title:'Historical Context', subtitle:'Influences', content:'Influenced by literature, nature, nationalism, and personal experiences.'},
+
+      // Section 2: Characteristics
+      {id: '2-1', section:2, title:'Characteristics', subtitle:'Expressive melodies', content:'Long, lyrical, and often highly emotional melodies.'},
+      {id: '2-2', section:2, title:'Characteristics', subtitle:'Expanded harmonic language', content:'Use of chromaticism and modulation.'},
+      {id: '2-3', section:2, title:'Characteristics', subtitle:'Dynamic contrasts', content:'Sudden or gradual changes in volume and intensity.'},
+      {id: '2-4', section:2, title:'Characteristics', subtitle:'Flexible forms', content:'Less rigid than Classical forms; includes tone poems and character pieces.'},
+      {id: '2-5', section:2, title:'Characteristics', subtitle:'Orchestration', content:'Richer textures, larger orchestras, more color and variety of instruments.'},
+
+      // Section 3: Popular Forms and Genres
+      {id: '3-1', section:3, title:'Popular Forms & Genres', subtitle:'Symphony', content:'Expanded emotional and structural scope (e.g., Brahms, Tchaikovsky).'},
+      {id: '3-2', section:3, title:'Popular Forms & Genres', subtitle:'Concerto', content:'Showcases individual virtuosity (e.g., Chopin’s Piano Concerto).'},
+      {id: '3-3', section:3, title:'Popular Forms & Genres', subtitle:'Solo piano music', content:'Character pieces, nocturnes, etudes (Chopin, Liszt, Schumann).'},
+      {id: '3-4', section:3, title:'Popular Forms & Genres', subtitle:'Program music', content:'Tells a story or paints a scene (e.g., Berlioz’s Symphonie fantastique).'},
+      {id: '3-5', section:3, title:'Popular Forms & Genres', subtitle:'Chamber music', content:'Intimate expression for small ensembles (string quartets, piano trios).'},
+
+      // Section 4: Notable Composers
+      {id: '4-1', section:4, title:'Notable Composers', subtitle:'Frédéric Chopin', content:'Piano works, nocturnes, waltzes; major figure in solo piano repertoire.'},
+      {id: '4-2', section:4, title:'Notable Composers', subtitle:'Franz Liszt', content:'Piano virtuosity and development of the symphonic poem.'},
+      {id: '4-3', section:4, title:'Notable Composers', subtitle:'Johannes Brahms', content:'Symphonies and concertos with deep emotional content.'},
+      {id: '4-4', section:4, title:'Notable Composers', subtitle:'Pyotr Ilyich Tchaikovsky', content:'Symphonies, ballets, and concertos known for melodic richness.'},
+      {id: '4-5', section:4, title:'Notable Composers', subtitle:'Robert Schumann', content:'Character pieces and expressive piano music.'},
+      {id: '4-6', section:4, title:'Notable Composers', subtitle:'Antonín Dvořák', content:'Nationalistic themes and folk influence.'},
+
+      // Section 5: Themes and Inspirations
+      {id: '5-1', section:5, title:'Themes & Inspirations', subtitle:'Common themes', content:'Nature, love, longing, heroism, nationalism.'},
+      {id: '5-2', section:5, title:'Themes & Inspirations', subtitle:'Personal experiences', content:'Personal experiences and emotional states of composers.'},
+      {id: '5-3', section:5, title:'Themes & Inspirations', subtitle:'Literary sources', content:'Literary works (poetry, novels) and folklore.'},
+
+      // Section 6: Performance and Interpretation
+      {id: '6-1', section:6, title:'Performance & Interpretation', subtitle:'Phrasing & rubato', content:'Emphasis on expressive phrasing and rubato (flexible tempo).'},
+      {id: '6-2', section:6, title:'Performance & Interpretation', subtitle:'Individual expression', content:'Individual performers can bring personal emotion into the interpretation.'},
+      {id: '6-3', section:6, title:'Performance & Interpretation', subtitle:'Dynamics & articulation', content:'Importance of dynamics and articulation to convey mood.'},
+
+      // Section 7: Influence and Legacy
+      {id: '7-1', section:7, title:'Influence & Legacy', subtitle:'Foundation for 20th century', content:'Set the stage for 20th-century music (impressionism, modernism).'},
+      {id: '7-2', section:7, title:'Influence & Legacy', subtitle:'Film scores', content:'Influenced film scores and contemporary instrumental music.'},
+      {id: '7-3', section:7, title:'Influence & Legacy', subtitle:'Ongoing inspiration', content:'Romantic ideals of expression continue to inspire classical performers today.'}
+    ];
+
+    const deck = document.getElementById('deck');
+
+    function createCard(card){
+      const el = document.createElement('article');
+      el.className = 'card';
+      el.dataset.id = card.id;
+      el.dataset.section = card.section;
+      el.innerHTML = `
+        <div class="inner">
+          <div class="face front">
+            <div>
+              <div class="title">${card.title}</div>
+              <div class="subtitle">${card.subtitle}</div>
+            </div>
+            <div class="meta">Section ${card.section}</div>
+          </div>
+          <div class="face back">
+            <div class="content">${card.content}</div>
+            <div class="meta">Click to hide • Section ${card.section}</div>
+          </div>
+        </div>
+      `;
+
+      // click toggles flip
+      el.addEventListener('click', (e)=>{
+        // prevent flip when clicking on links (future-proof)
+        if(e.target.tagName.toLowerCase()==='a') return;
+        el.classList.toggle('flipped');
+      });
+
+      return el;
+    }
+
+    // render
+    function render(cardsArray){
+      deck.innerHTML='';
+      cardsArray.forEach(c=>deck.appendChild(createCard(c)));
+    }
+
+    // initial render
+    render(cardsData);
+
+    // controls
+    const searchInput = document.getElementById('search');
+    searchInput.addEventListener('input', ()=>{
+      const q = searchInput.value.trim().toLowerCase();
+      const cards = Array.from(deck.children);
+      cards.forEach(card=>{
+        const id = card.dataset.id.toLowerCase();
+        const title = card.querySelector('.title').textContent.toLowerCase();
+        const subtitle = card.querySelector('.subtitle').textContent.toLowerCase();
+        const content = card.querySelector('.content').textContent.toLowerCase();
+        const visible = id.includes(q) || title.includes(q) || subtitle.includes(q) || content.includes(q);
+        card.style.display = visible?'' : 'none';
+      });
+    });
+
+    // section filter
+    document.querySelectorAll('.section-list button').forEach(btn=>btn.addEventListener('click',(e)=>{
+      document.querySelectorAll('.section-list button').forEach(b=>b.classList.remove('active'));
+      e.target.classList.add('active');
+      const f = e.target.dataset.filter;
+      Array.from(deck.children).forEach(card=>{
+        card.style.display = (f==='all' || card.dataset.section===f)?'':'none';
+      });
+    }));
+
+    // shuffle
+    const originalOrder = cardsData.map(c=>c.id);
+    document.getElementById('shuffle').addEventListener('click', ()=>{
+      const nodes = Array.from(deck.children);
+      for(let i=nodes.length-1;i>0;i--){
+        const j = Math.floor(Math.random()*(i+1));
+        deck.appendChild(nodes[j]);
+        nodes.splice(j,1);
+      }
+    });
+
+    document.getElementById('reset').addEventListener('click', ()=>{
+      // restore original order
+      const ordered = originalOrder.map(id=>cardsData.find(c=>c.id===id));
+      render(ordered);
+    });
+
+    // reveal/hide all
+    document.getElementById('revealAll').addEventListener('click', ()=>{
+      Array.from(deck.children).forEach(card=>card.classList.add('flipped'));
+    });
+    document.getElementById('hideAll').addEventListener('click', ()=>{
+      Array.from(deck.children).forEach(card=>card.classList.remove('flipped'));
+    });
+
+    // accessibility: keyboard
+    document.addEventListener('keydown', (e)=>{
+      if(e.key==='/' && document.activeElement!==searchInput){
+        e.preventDefault(); searchInput.focus();
+      }
+    });
+
+  </script>
+</body>
+</html>
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Music of the Romantic Period — Flashcards (Pastel Blue)</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#eaf6ff; /* very pale pastel blue */
+      --card:#d8eeff; /* pastel card */
+      --accent:#9fd3ff; /* accent */
+      --muted:#7b9fb6;
+      --glass: rgba(255,255,255,0.6);
+      --shadow: 0 8px 20px rgba(18,52,76,0.08);
+      font-family: 'Genty Sans', 'Poppins', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+      color:#0b2a3a;
+    }
+    html,body{height:100%;margin:0;background:linear-gradient(180deg,var(--bg),#f6fbff);}
+    .app{max-width:1200px;margin:28px auto;padding:24px;}
+    header{display:flex;align-items:center;gap:18px;margin-bottom:18px}
+    .logo{width:72px;height:72px;border-radius:14px;background:linear-gradient(135deg,var(--card),var(--glass));box-shadow:var(--shadow);display:flex;align-items:center;justify-content:center;font-weight:600}
+    h1{margin:0;font-size:1.6rem}
+    p.lead{margin:0;color:var(--muted)}
+
+    .controls{display:flex;gap:12px;flex-wrap:wrap;margin:16px 0}
+    .controls input[type=search]{padding:10px 12px;border-radius:10px;border:1px solid rgba(11,42,58,0.08);min-width:240px}
+    .btn{background:var(--accent);border:none;padding:10px 14px;border-radius:10px;cursor:pointer;box-shadow:var(--shadow);font-weight:600}
+    .btn.ghost{background:transparent;border:1px solid rgba(11,42,58,0.06)}
+
+    .layout{display:grid;grid-template-columns:260px 1fr;gap:18px}
+    .sidebar{background:rgba(255,255,255,0.45);border-radius:12px;padding:14px;box-shadow:var(--shadow)}
+    .section-list{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:8px}
+    .section-list button{background:transparent;border:none;text-align:left;padding:8px;border-radius:8px;cursor:pointer}
+    .section-list button.active{background:var(--card)}
+
+    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+
+    /* card */
+    .card{perspective:1200px}
+    .inner{position:relative;height:220px;transform-style:preserve-3d;transition:transform .6s cubic-bezier(.2,.9,.3,1)}
+    .card.flipped .inner{transform:rotateY(180deg)}
+    .face{position:absolute;inset:0;border-radius:12px;padding:16px;backface-visibility:hidden;box-shadow:var(--shadow);display:flex;flex-direction:column;justify-content:space-between}
+    .front{background:linear-gradient(180deg,var(--card),#ffffff)}
+    .back{background:linear-gradient(180deg,#ffffff,var(--glass));transform:rotateY(180deg)}
+    .title{font-weight:700;margin-bottom:6px}
+    .subtitle{font-weight:600;color:var(--muted);font-size:0.95rem}
+    .content{font-size:0.95rem;color:#022733}
+    .meta{font-size:0.85rem;color:var(--muted)}
+
+    footer{margin-top:18px;text-align:center;color:var(--muted);font-size:0.9rem}
+
+    @media (max-width:880px){
+      .layout{grid-template-columns:1fr}
+      .sidebar{order:2}
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="logo">RM</div>
+      <div>
+        <h1>Music of the Romantic Period — Instrumental Flashcards</h1>
+        <p class="lead">Pastel-blue themed interactive flashcards. Click cards to flip, shuffle, search, and reveal.</p>
+      </div>
+    </header>
+
+    <div class="controls">
+      <input id="search" type="search" placeholder="Search cards (title, content, composer)..." />
+      <button id="shuffle" class="btn">Shuffle</button>
+      <button id="revealAll" class="btn">Reveal All</button>
+      <button id="hideAll" class="btn ghost">Hide All</button>
+      <button id="reset" class="btn ghost">Reset Order</button>
+    </div>
+
+    <div class="layout">
+      <aside class="sidebar">
+        <h3>Sections</h3>
+        <ul class="section-list">
+          <li><button data-filter="all" class="active">All</button></li>
+          <li><button data-filter="1">1 — Historical Context</button></li>
+          <li><button data-filter="2">2 — Characteristics</button></li>
+          <li><button data-filter="3">3 — Popular Forms & Genres</button></li>
+          <li>
+            <button data-filter="4">4 — Notable Composers</button>
+            <!-- composer quick-filters (added) -->
+            <div style="margin-left:8px;margin-top:6px;display:flex;flex-direction:column;gap:6px">
+              <button data-filter="composer:chopin" class="ghost-btn">• Frédéric Chopin</button>
+              <button data-filter="composer:berlioz" class="ghost-btn">• Hector Berlioz</button>
+              <button data-filter="composer:schumann" class="ghost-btn">• Robert Schumann</button>
+              <button data-filter="composer:liszt" class="ghost-btn">• Franz Liszt</button>
+              <button data-filter="composer:paganini" class="ghost-btn">• Niccolò Paganini</button>
+              <button data-filter="composer:saints­aëns" class="ghost-btn">• Camille Saint-Saëns</button>
+              <button data-filter="composer:tchaikovsky" class="ghost-btn">• Pyotr Ilyich Tchaikovsky</button>
+            </div>
+          </li>
+          <li><button data-filter="5">5 — Themes & Inspirations</button></li>
+          <li><button data-filter="6">6 — Performance & Interpretation</button></li>
+          <li><button data-filter="7">7 — Influence & Legacy</button></li>
+        </ul>
+      </aside>
+
+      <main>
+        <section id="deck" class="grid" aria-live="polite">
+          <!-- Cards will be injected here -->
+        </section>
+        <footer>Start from Historical Context (1) and go through to Influence & Legacy (7). Add more later — I'm ready.</footer>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    // Data: each bullet becomes a flashcard. Each card has: id, section, title, subtitle, content
+    const cardsData = [
+      // Section 1: Historical Context
+      {id: '1-1', section:1, title:'Historical Context', subtitle:'Emerged in the Romantic era', content:'Emerged in the Romantic era (roughly 1820–1900).'},
+      {id: '1-2', section:1, title:'Historical Context', subtitle:'Reaction against Classical formalism', content:'Reaction against the formalism of the Classical era (e.g., Mozart, Haydn).'},
+      {id: '1-3', section:1, title:'Historical Context', subtitle:'Emphasis on emotion & imagination', content:'Emphasis on emotion, individual expression, and imagination.'},
+      {id: '1-4', section:1, title:'Historical Context', subtitle:'Influences', content:'Influenced by literature, nature, nationalism, and personal experiences.'},
+
+      // Section 2: Characteristics
+      {id: '2-1', section:2, title:'Characteristics', subtitle:'Expressive melodies', content:'Long, lyrical, and often highly emotional melodies.'},
+      {id: '2-2', section:2, title:'Characteristics', subtitle:'Expanded harmonic language', content:'Use of chromaticism and modulation.'},
+      {id: '2-3', section:2, title:'Characteristics', subtitle:'Dynamic contrasts', content:'Sudden or gradual changes in volume and intensity.'},
+      {id: '2-4', section:2, title:'Characteristics', subtitle:'Flexible forms', content:'Less rigid than Classical forms; includes tone poems and character pieces.'},
+      {id: '2-5', section:2, title:'Characteristics', subtitle:'Orchestration', content:'Richer textures, larger orchestras, more color and variety of instruments.'},
+
+      // Section 3: Popular Forms and Genres
+      {id: '3-1', section:3, title:'Popular Forms & Genres', subtitle:'Symphony', content:'Expanded emotional and structural scope (e.g., Brahms, Tchaikovsky).'},
+      {id: '3-2', section:3, title:'Popular Forms & Genres', subtitle:'Concerto', content:'Showcases individual virtuosity (e.g., Chopin’s Piano Concerto).'},
+      {id: '3-3', section:3, title:'Popular Forms & Genres', subtitle:'Solo piano music', content:'Character pieces, nocturnes, etudes (Chopin, Liszt, Schumann).'},
+      {id: '3-4', section:3, title:'Popular Forms & Genres', subtitle:'Program music', content:'Tells a story or paints a scene (e.g., Berlioz’s Symphonie fantastique).'},
+      {id: '3-5', section:3, title:'Popular Forms & Genres', subtitle:'Chamber music', content:'Intimate expression for small ensembles (string quartets, piano trios).'},
+
+      // Section 4: Notable Composers (summary cards)
+      {id: '4-1', section:4, title:'Notable Composers', subtitle:'Frédéric Chopin', content:'Piano works, nocturnes, waltzes; major figure in solo piano repertoire.'},
+      {id: '4-2', section:4, title:'Notable Composers', subtitle:'Franz Liszt', content:'Piano virtuosity and development of the symphonic poem.'},
+      {id: '4-3', section:4, title:'Notable Composers', subtitle:'Johannes Brahms', content:'Symphonies and concertos with deep emotional content.'},
+      {id: '4-4', section:4, title:'Notable Composers', subtitle:'Pyotr Ilyich Tchaikovsky', content:'Symphonies, ballets, and concertos known for melodic richness.'},
+      {id: '4-5', section:4, title:'Notable Composers', subtitle:'Robert Schumann', content:'Character pieces and expressive piano music.'},
+      {id: '4-6', section:4, title:'Notable Composers', subtitle:'Antonín Dvořák', content:'Nationalistic themes and folk influence.'},
+
+      // === Detailed composer flashcards added per your request ===
+      // For each composer the bullets become separate cards (nickname, reason, instrument focus, style, famous works, contributions, impact)
+
+      // Composer 1: Frédéric Chopin (1810–1849) – Poland
+      {id:'4-7', section:4, title:'Frédéric Chopin (1810–1849) — Poland', subtitle:'Nickname', content:'Sometimes called the “Poet of the Piano” because of his lyrical, expressive piano compositions.'},
+      {id:'4-8', section:4, title:'Frédéric Chopin', subtitle:'Reason', content:'His music conveys deep emotion, intimacy, and poetic expression, which earned him this epithet.'},
+      {id:'4-9', section:4, title:'Frédéric Chopin', subtitle:'Instrument focus', content:'Piano.'},
+      {id:'4-10', section:4, title:'Frédéric Chopin', subtitle:'Style', content:'Lyric, expressive, intimate.'},
+      {id:'4-11', section:4, title:'Frédéric Chopin', subtitle:'Famous works', content:'Nocturnes (Op. 9), Études (Op. 10 & 25), Waltzes, Ballades, Polonaises.'},
+      {id:'4-12', section:4, title:'Frédéric Chopin', subtitle:'Contributions', content:'Revolutionized piano music as an expressive, lyrical instrument; developed miniatures like nocturnes and mazurkas; introduced rubato.'},
+      {id:'4-13', section:4, title:'Frédéric Chopin', subtitle:'Impact', content:'Influenced Liszt, Debussy, Rachmaninoff, and modern piano repertoire.'},
+
+      // Composer 2: Hector Berlioz (1803–1869) — France
+      {id:'4-14', section:4, title:'Hector Berlioz (1803–1869) — France', subtitle:'Nickname', content:'Often referred to as the “Master of Orchestration”.'},
+      {id:'4-15', section:4, title:'Hector Berlioz', subtitle:'Reason', content:'Berlioz’s innovative orchestration in works like Symphonie fantastique revolutionized how composers could use the orchestra.'},
+      {id:'4-16', section:4, title:'Hector Berlioz', subtitle:'Instrument focus', content:'Orchestra.'},
+      {id:'4-17', section:4, title:'Hector Berlioz', subtitle:'Style', content:'Dramatic, imaginative, programmatic.'},
+      {id:'4-18', section:4, title:'Hector Berlioz', subtitle:'Famous works', content:'Symphonie fantastique, Harold in Italy, Romeo and Juliet (overture-fantasy).'},
+      {id:'4-19', section:4, title:'Hector Berlioz', subtitle:'Contributions', content:'Pioneer of program music; advanced orchestration techniques and expanded orchestral possibilities.'},
+      {id:'4-20', section:4, title:'Hector Berlioz', subtitle:'Impact', content:'Influenced Wagner, Mahler, and later film composers.'},
+
+      // Composer 3: Robert Schumann (1810–1856) — Germany
+      {id:'4-21', section:4, title:'Robert Schumann (1810–1856) — Germany', subtitle:'Nickname', content:'Sometimes called "The Romantic Poet of Music".'},
+      {id:'4-22', section:4, title:'Robert Schumann', subtitle:'Reason', content:'His piano character pieces and literary inspiration reflected poetic and introspective qualities.'},
+      {id:'4-23', section:4, title:'Robert Schumann', subtitle:'Instrument focus', content:'Piano, chamber ensembles.'},
+      {id:'4-24', section:4, title:'Robert Schumann', subtitle:'Style', content:'Romantic, lyrical, introspective.'},
+      {id:'4-25', section:4, title:'Robert Schumann', subtitle:'Famous works', content:'Carnaval, Kinderszenen, Piano Concerto in A minor, Fantasiestücke.'},
+      {id:'4-26', section:4, title:'Robert Schumann', subtitle:'Contributions', content:'Developed character pieces; merged literature and music; advanced expressive piano composition.'},
+      {id:'4-27', section:4, title:'Robert Schumann', subtitle:'Impact', content:'Inspired Brahms and the Romantic piano tradition.'},
+
+      // Composer 4: Franz Liszt (1811–1886) — Hungary
+      {id:'4-28', section:4, title:'Franz Liszt (1811–1886) — Hungary', subtitle:'Nickname', content:'Known as the “Piano Virtuoso” or “Hungarian Paganini”.'},
+      {id:'4-29', section:4, title:'Franz Liszt', subtitle:'Reason', content:'Liszt’s dazzling piano technique and charismatic performances were similar to Paganini’s effect on violinists.'},
+      {id:'4-30', section:4, title:'Franz Liszt', subtitle:'Instrument focus', content:'Piano, orchestra.'},
+      {id:'4-31', section:4, title:'Franz Liszt', subtitle:'Style', content:'Virtuosic, expressive, flamboyant.'},
+      {id:'4-32', section:4, title:'Franz Liszt', subtitle:'Famous works', content:'Hungarian Rhapsodies, Transcendental Études, Liebesträume, Piano Concertos No. 1 & 2, Symphonic Poems.'},
+      {id:'4-33', section:4, title:'Franz Liszt', subtitle:'Contributions', content:'Elevated piano virtuosity; invented the symphonic poem; expanded piano technique.'},
+      {id:'4-34', section:4, title:'Franz Liszt', subtitle:'Impact', content:'Inspired Chopin, Wagner, and generations of pianists.'},
+
+      // Composer 5: Niccolò Paganini (1782–1840) — Italy
+      {id:'4-35', section:4, title:'Niccolò Paganini (1782–1840) — Italy', subtitle:'Nickname', content:'“The Devil’s Violinist”.'},
+      {id:'4-36', section:4, title:'Niccolò Paganini', subtitle:'Reason', content:'His extraordinary violin virtuosity led to rumors he had made a pact with the devil.'},
+      {id:'4-37', section:4, title:'Niccolò Paganini', subtitle:'Instrument focus', content:'Violin.'},
+      {id:'4-38', section:4, title:'Niccolò Paganini', subtitle:'Style', content:'Virtuosic, theatrical, technically demanding.'},
+      {id:'4-39', section:4, title:'Niccolò Paganini', subtitle:'Famous works', content:'24 Caprices for Solo Violin, Violin Concertos No. 1 & 2.'},
+      {id:'4-40', section:4, title:'Niccolò Paganini', subtitle:'Contributions', content:'Revolutionized violin technique with double stops, harmonics, left-hand pizzicato.'},
+      {id:'4-41', section:4, title:'Niccolò Paganini', subtitle:'Impact', content:'Directly influenced Liszt and Romantic performance practice.'},
+
+      // Composer 6: Camille Saint-Saëns (1835–1921) — France
+      {id:'4-42', section:4, title:'Camille Saint-Saëns (1835–1921) — France', subtitle:'Nickname', content:'Sometimes referred to as “The French Mozart”.'},
+      {id:'4-43', section:4, title:'Camille Saint-Saëns', subtitle:'Reason', content:'Combined classical elegance with Romantic expressiveness.'},
+      {id:'4-44', section:4, title:'Camille Saint-Saëns', subtitle:'Instrument focus', content:'Piano, organ, orchestra.'},
+      {id:'4-45', section:4, title:'Camille Saint-Saëns', subtitle:'Style', content:'Elegant, melodic, versatile.'},
+      {id:'4-46', section:4, title:'Camille Saint-Saëns', subtitle:'Famous works', content:'Carnival of the Animals, Danse Macabre, Symphony No. 3 (Organ), Piano Concerto No. 2.'},
+      {id:'4-47', section:4, title:'Camille Saint-Saëns', subtitle:'Contributions', content:'Combined classical form with Romantic expression; advanced orchestration; used instruments creatively for tone color.'},
+      {id:'4-48', section:4, title:'Camille Saint-Saëns', subtitle:'Impact', content:'Influenced Debussy, Ravel, and 20th-century orchestration techniques.'},
+
+      // Composer 7: Pyotr Ilyich Tchaikovsky (1840–1893) — Russia
+      {id:'4-49', section:4, title:'Pyotr Ilyich Tchaikovsky (1840–1893) — Russia', subtitle:'Nickname', content:'Often called the “Master of Ballet Music”.'},
+      {id:'4-50', section:4, title:'Pyotr Ilyich Tchaikovsky', subtitle:'Reason', content:'His ballets (Swan Lake, Nutcracker) set the global standard for ballet repertoire and orchestral expression.'},
+      {id:'4-51', section:4, title:'Pyotr Ilyich Tchaikovsky', subtitle:'Instrument focus', content:'Orchestra, piano.'},
+      {id:'4-52', section:4, title:'Pyotr Ilyich Tchaikovsky', subtitle:'Style', content:'Emotional, dramatic, melodic.'},
+      {id:'4-53', section:4, title:'Pyotr Ilyich Tchaikovsky', subtitle:'Famous works', content:'Swan Lake, The Nutcracker, 1812 Overture, Piano Concerto No. 1, Violin Concerto in D.'},
+      {id:'4-54', section:4, title:'Pyotr Ilyich Tchaikovsky', subtitle:'Contributions', content:'Developed Russian Romantic music, blending folk themes with Western techniques; expanded orchestral color and emotional expression.'},
+      {id:'4-55', section:4, title:'Pyotr Ilyich Tchaikovsky', subtitle:'Impact', content:'Popularized Russian music worldwide; his melodies remain widely recognized.'}
+    ];
+
+    const deck = document.getElementById('deck');
+
+    function createCard(card){
+      const el = document.createElement('article');
+      el.className = 'card';
+      el.dataset.id = card.id;
+      el.dataset.section = card.section;
+      el.innerHTML = `
+        <div class="inner">
+          <div class="face front">
+            <div>
+              <div class="title">${card.title}</div>
+              <div class="subtitle">${card.subtitle}</div>
+            </div>
+            <div class="meta">Section ${card.section}</div>
+          </div>
+          <div class="face back">
+            <div class="content">${card.content}</div>
+            <div class="meta">Click to hide • Section ${card.section}</div>
+          </div>
+        </div>
+      `;
+
+      // click toggles flip
+      el.addEventListener('click', (e)=>{
+        // prevent flip when clicking on links (future-proof)
+        if(e.target.tagName.toLowerCase()==='a') return;
+        el.classList.toggle('flipped');
+      });
+
+      return el;
+    }
+
+    // render
+    function render(cardsArray){
+      deck.innerHTML='';
+      cardsArray.forEach(c=>deck.appendChild(createCard(c)));
+    }
+
+    // initial render
+    render(cardsData);
+
+    // controls
+    const searchInput = document.getElementById('search');
+    searchInput.addEventListener('input', ()=>{
+      const q = searchInput.value.trim().toLowerCase();
+      const cards = Array.from(deck.children);
+      cards.forEach(card=>{
+        const id = card.dataset.id.toLowerCase();
+        const title = card.querySelector('.title').textContent.toLowerCase();
+        const subtitle = card.querySelector('.subtitle').textContent.toLowerCase();
+        const content = card.querySelector('.content').textContent.toLowerCase();
+        const visible = id.includes(q) || title.includes(q) || subtitle.includes(q) || content.includes(q);
+        card.style.display = visible?'' : 'none';
+      });
+    });
+
+    // section filter
+    document.querySelectorAll('.section-list button').forEach(btn=>btn.addEventListener('click',(e)=>{
+      document.querySelectorAll('.section-list button').forEach(b=>b.classList.remove('active'));
+      e.target.classList.add('active');
+      const f = e.target.dataset.filter;
+      Array.from(deck.children).forEach(card=>{
+        if(!f || f==='all'){
+          card.style.display = '';
+          return;
+        }
+        // composer quick-filter handling: data-filter values like 'composer:chopin'
+        if(f.startsWith('composer:')){
+          const name = f.split(':')[1].toLowerCase();
+          const subtitle = card.querySelector('.subtitle').textContent.toLowerCase();
+          // show only cards in section 4 whose subtitle or title includes the composer name
+          const isComposerCard = card.dataset.section==='4' && (subtitle.includes(name) || card.querySelector('.title').textContent.toLowerCase().includes(name));
+          card.style.display = isComposerCard ? '' : 'none';
+          return;
+        }
+        // normal numeric section filter (1..7)
+        card.style.display = (card.dataset.section===f)?'':'none';
+      });
+    }));
+
+    // shuffle
+    const originalOrder = cardsData.map(c=>c.id);
+    document.getElementById('shuffle').addEventListener('click', ()=>{
+      const nodes = Array.from(deck.children);
+      for(let i=nodes.length-1;i>0;i--){
+        const j = Math.floor(Math.random()*(i+1));
+        deck.appendChild(nodes[j]);
+        nodes.splice(j,1);
+      }
+    });
+
+    document.getElementById('reset').addEventListener('click', ()=>{
+      // restore original order
+      const ordered = originalOrder.map(id=>cardsData.find(c=>c.id===id));
+      render(ordered);
+    });
+
+    // reveal/hide all
+    document.getElementById('revealAll').addEventListener('click', ()=>{
+      Array.from(deck.children).forEach(card=>card.classList.add('flipped'));
+    });
+    document.getElementById('hideAll').addEventListener('click', ()=>{
+      Array.from(deck.children).forEach(card=>card.classList.remove('flipped'));
+    });
+
+    // accessibility: keyboard
+    document.addEventListener('keydown', (e)=>{
+      if(e.key==='/' && document.activeElement!==searchInput){
+        e.preventDefault(); searchInput.focus();
+      }
+    });
+
+  </script>
+</body>
+</html>
